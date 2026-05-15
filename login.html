@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SafeCampus UCB — Iniciar Sesión</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ucb-navy: #0D1B3E;
+      --ucb-blue: #1A3A8F;
+      --ucb-accent: #E8A020;
+      --ucb-light: #F4F6FB;
+      --ucb-border: #D0D8EC;
+      --ucb-text: #1A2340;
+      --ucb-muted: #6B7A99;
+      --ucb-error: #C0392B;
+      --ucb-success: #1A7A4A;
+      --radius: 10px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--ucb-light);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(26,58,143,0.08) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(232,160,32,0.07) 0%, transparent 50%);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      padding: 24px;
+    }
+
+    .logo-area {
+      text-align: center;
+      margin-bottom: 32px;
+      animation: fadeDown 0.5s ease both;
+    }
+
+    .logo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--ucb-navy);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 40px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      margin-bottom: 16px;
+    }
+
+    .logo-badge .shield { width: 22px; height: 22px; fill: var(--ucb-accent); }
+
+    .logo-area h1 { font-size: 22px; font-weight: 600; color: var(--ucb-text); }
+    .logo-area p  { font-size: 14px; color: var(--ucb-muted); margin-top: 4px; }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      border: 1px solid var(--ucb-border);
+      padding: 32px;
+      animation: fadeUp 0.5s ease 0.1s both;
+    }
+
+    .form-group { margin-bottom: 18px; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ucb-text);
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--ucb-border);
+      border-radius: var(--radius);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--ucb-text);
+      background: var(--ucb-light);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--ucb-blue);
+      box-shadow: 0 0 0 3px rgba(26,58,143,0.1);
+      background: #fff;
+    }
+
+    input.error {
+      border-color: var(--ucb-error);
+      box-shadow: 0 0 0 3px rgba(192,57,43,0.08);
+    }
+
+    .field-error {
+      font-size: 12px;
+      color: var(--ucb-error);
+      margin-top: 5px;
+      display: none;
+    }
+    .field-error.show { display: block; }
+
+    .password-wrapper { position: relative; }
+
+    .toggle-pw {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--ucb-muted);
+      font-size: 18px;
+      padding: 4px;
+      line-height: 1;
+    }
+    .toggle-pw:hover { color: var(--ucb-blue); }
+
+    .forgot-link {
+      display: block;
+      text-align: right;
+      font-size: 12px;
+      color: var(--ucb-blue);
+      text-decoration: none;
+      margin-top: 6px;
+      font-weight: 500;
+    }
+    .forgot-link:hover { text-decoration: underline; }
+
+    /* Alerta de error general (credenciales incorrectas) */
+    .alert-error {
+      display: none;
+      background: #FDF0EF;
+      border: 1px solid #F5C6C5;
+      border-radius: var(--radius);
+      padding: 11px 14px;
+      font-size: 13px;
+      color: var(--ucb-error);
+      margin-bottom: 16px;
+      align-items: center;
+      gap: 8px;
+    }
+    .alert-error.show { display: flex; }
+
+    .btn-submit {
+      width: 100%;
+      padding: 13px;
+      background: var(--ucb-navy);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 4px;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn-submit:hover { background: var(--ucb-blue); }
+    .btn-submit:active { transform: scale(0.99); }
+    .btn-submit:disabled { background: var(--ucb-muted); cursor: not-allowed; }
+
+    .divider {
+      text-align: center;
+      font-size: 13px;
+      color: var(--ucb-muted);
+      margin: 20px 0 16px;
+      position: relative;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 38%;
+      height: 1px;
+      background: var(--ucb-border);
+    }
+    .divider::before { left: 0; }
+    .divider::after { right: 0; }
+
+    .register-link {
+      text-align: center;
+      font-size: 13px;
+      color: var(--ucb-muted);
+    }
+    .register-link a {
+      color: var(--ucb-blue);
+      font-weight: 500;
+      text-decoration: none;
+    }
+    .register-link a:hover { text-decoration: underline; }
+
+    /* Toast de éxito (redirige al mapa) */
+    .toast {
+      display: none;
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ucb-navy);
+      color: #fff;
+      padding: 14px 24px;
+      border-radius: 40px;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+      align-items: center;
+      gap: 10px;
+      z-index: 100;
+      opacity: 0;
+      transition: opacity 0.3s, transform 0.3s;
+    }
+    .toast.show {
+      display: flex;
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .toast-icon {
+      width: 20px; height: 20px;
+      background: var(--ucb-accent);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; flex-shrink: 0;
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="logo-area">
+      <div class="logo-badge">
+        <svg class="shield" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2L3 6v6c0 5.25 3.75 10.15 9 11.25C17.25 22.15 21 17.25 21 12V6L12 2zm-1 14l-3-3 1.41-1.41L11 13.17l4.59-4.58L17 10l-6 6z"/>
+        </svg>
+        SafeCampus UCB
+      </div>
+      <h1>Bienvenido de vuelta</h1>
+      <p>Ingresa con tu correo institucional</p>
+    </div>
+
+    <div class="card">
+
+      <!-- Error de credenciales -->
+      <div class="alert-error" id="alertError">
+        <span>⚠</span>
+        <span id="alertMsg">Correo o contraseña incorrectos.</span>
+      </div>
+
+      <form id="loginForm" novalidate>
+
+        <div class="form-group">
+          <label for="correo">Correo institucional</label>
+          <input type="email" id="correo" placeholder="tu.nombre@ucb.edu.bo" autocomplete="email"/>
+          <div class="field-error" id="error-correo">Ingresa un correo válido @ucb.edu.bo</div>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Contraseña</label>
+          <div class="password-wrapper">
+            <input type="password" id="password" placeholder="Tu contraseña" autocomplete="current-password"/>
+            <button type="button" class="toggle-pw" id="togglePw" aria-label="Mostrar contraseña">👁</button>
+          </div>
+          <div class="field-error" id="error-password">Ingresa tu contraseña.</div>
+          <a href="recuperar-password.html" class="forgot-link">¿Olvidaste tu contraseña?</a>
+        </div>
+
+        <button type="submit" class="btn-submit" id="btnSubmit">Ingresar</button>
+
+      </form>
+
+      <div class="divider">¿No tienes cuenta?</div>
+      <div class="register-link"><a href="registro.html">Regístrate aquí</a></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastSuccess">
+    <div class="toast-icon">✓</div>
+    <span>Sesión iniciada. Redirigiendo al mapa...</span>
+  </div>
+
+  <script>
+    // Usuarios simulados para demostrar criterios de aceptación
+    const usuariosRegistrados = [
+      { correo: 'hernan@ucb.edu.bo', password: 'password123' },
+      { correo: 'admin@ucb.edu.bo',  password: 'admin2024' }
+    ];
+
+    // Toggle contraseña
+    const togglePw = document.getElementById('togglePw');
+    const pwInput  = document.getElementById('password');
+    togglePw.addEventListener('click', () => {
+      const isText = pwInput.type === 'text';
+      pwInput.type = isText ? 'password' : 'text';
+      togglePw.textContent = isText ? '👁' : '🙈';
+    });
+
+    function showError(id) { document.getElementById(id).classList.add('show'); }
+    function hideError(id) { document.getElementById(id).classList.remove('show'); }
+
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const correo   = document.getElementById('correo');
+      const password = document.getElementById('password');
+      const alertEl  = document.getElementById('alertError');
+      let valid = true;
+
+      alertEl.classList.remove('show');
+
+      // Validar correo
+      const correoVal = correo.value.trim().toLowerCase();
+      if (!correoVal.endsWith('@ucb.edu.bo') || correoVal.length < 10) {
+        showError('error-correo');
+        correo.classList.add('error');
+        valid = false;
+      } else {
+        hideError('error-correo');
+        correo.classList.remove('error');
+      }
+
+      // Validar contraseña no vacía
+      if (password.value === '') {
+        showError('error-password');
+        password.classList.add('error');
+        valid = false;
+      } else {
+        hideError('error-password');
+        password.classList.remove('error');
+      }
+
+      if (!valid) return;
+
+      // Verificar credenciales
+      const btn = document.getElementById('btnSubmit');
+      btn.disabled = true;
+      btn.textContent = 'Verificando...';
+
+      setTimeout(() => {
+        const usuario = usuariosRegistrados.find(
+          u => u.correo === correoVal && u.password === password.value
+        );
+
+        if (usuario) {
+          // Éxito → redirige al mapa
+          const toast = document.getElementById('toastSuccess');
+          toast.classList.add('show');
+          btn.textContent = '¡Ingresado!';
+          // En producción: window.location.href = 'mapa.html';
+        } else {
+          // Error: usuario no existe o contraseña incorrecta
+          alertEl.classList.add('show');
+          document.getElementById('alertMsg').textContent =
+            'Correo o contraseña incorrectos.';
+          btn.disabled = false;
+          btn.textContent = 'Ingresar';
+          password.value = '';
+          password.classList.add('error');
+        }
+      }, 900);
+    });
+
+    // Limpiar errores al escribir
+    ['correo', 'password'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        document.getElementById(id).classList.remove('error');
+        hideError('error-' + id);
+        document.getElementById('alertError').classList.remove('show');
+      });
+    });
+  </script>
+</body>
+</html>
